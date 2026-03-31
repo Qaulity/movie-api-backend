@@ -8,18 +8,20 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+// Service layer for review business logic
 @Service
 public class ReviewService {
     @Autowired
     private ReviewRepository reviewRepository;
     @Autowired
-    private MongoTemplate mongoTemplate;
+    private MongoTemplate mongoTemplate; // Lower-level MongoDB access for complex queries
 
     public Review createReview(String reviewBody, String imdbId, String userId, String userEmail) {
-        // Create review with user information
+        // Insert the new review document into the "reviews" collection
         Review review = reviewRepository.insert(new Review(reviewBody, userId, userEmail));
 
-        // Push review to movie's reviewIds array
+        // Push the review reference into the movie's reviewIds array
+        // This links the review to its movie using MongoTemplate for the atomic $push operation
         mongoTemplate.update(Movie.class)
                 .matching(Criteria.where("imdbId").is(imdbId))
                 .apply(new Update().push("reviewIds").value(review))
@@ -28,12 +30,12 @@ public class ReviewService {
         return review;
     }
 
-    // Get all reviews by a specific user
+    // Get all reviews written by a specific user
     public List<Review> getReviewsByUserId(String userId) {
         return reviewRepository.findByUserId(userId);
     }
 
-    // Get all reviews
+    // Get all reviews in the database
     public List<Review> getAllReviews() {
         return reviewRepository.findAll();
     }

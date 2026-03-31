@@ -4,18 +4,19 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+// Maps to the "users" collection in MongoDB
 @Document("users")
 public class User {
-    @Id
+    @Id // MongoDB auto-generates this as a unique string ID
     private String id;
 
-    @Indexed(unique = true)
+    @Indexed(unique = true) // Creates a unique index on email - prevents duplicate registrations at DB level
     private String email;
 
-    private String passwordHash;   // never store raw
-    private String role = "USER";  // USER / ADMIN
+    private String passwordHash;   // BCrypt hash - never store raw passwords
+    private String role = "USER";  // Default role; can be USER or ADMIN
 
-    // getters/setters/constructors omitted for brevity
+    // Manual getters/setters (no Lombok on this class to keep User model explicit)
 
     public String getId() {
         return id;

@@ -14,6 +14,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+// Configures Spring Security: defines public/protected endpoints and how authentication works
 @Configuration
 public class SecurityConfig {
 
@@ -24,22 +25,24 @@ public class SecurityConfig {
     }
 
 
+    // Defines the security filter chain, the core of Spring Security configuration
     @Bean
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        http.cors(cors -> cors.configurationSource(corsConfigurationSource()));// enables CORS support
-        http.csrf(csrf -> csrf.disable());
-        http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource())); // Enable CORS with custom config
+        http.csrf(csrf -> csrf.disable()); // Disable CSRF, not needed for stateless JWT auth
+        http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)); // No server-side sessions
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()   // allow preflight
-                .requestMatchers("/auth/**").permitAll() // login/register
-                .requestMatchers("/actuator/health/**", "/actuator/health").permitAll() // <- dev: allow health
-                .requestMatchers("/admin/**").hasRole("ADMIN") // requires role admin
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()   // Allow CORS preflight requests
+                .requestMatchers("/auth/**").permitAll()                   // Public: login and register
+                .requestMatchers("/actuator/health/**", "/actuator/health").permitAll() // Public: health check
+                .requestMatchers("/admin/**").hasRole("ADMIN")            // Restricted: requires ADMIN role
                 .requestMatchers("/auth/register", "/auth/login").permitAll()
-                .anyRequest().authenticated()
-        ).addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .anyRequest().authenticated()                             // Everything else requires a valid JWT
+        ).addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class); // Run JWT filter before default auth
         return http.build();
     }
 
+    // CORS configuration: controls which origins, methods, and headers are allowed
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         var c = new CorsConfiguration();
@@ -47,15 +50,15 @@ public class SecurityConfig {
                 "http://localhost:3000", "http://localhost:3001"
         ));
 
-        c.setAllowedMethods(List.of("https://*.ngrok-free.dev"));
+        c.setAllowedMethods(List.of("https://*.ngrok-free.dev")); // Note: this sets ngrok as allowed origin via methods (overwritten below)
 
-        c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
+        c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS")); // Allowed HTTP methods
         c.setAllowedHeaders(List.of(
-                "Content-Type","Authorization","ngrok-skip-browser-warning"
+                "Content-Type","Authorization","ngrok-skip-browser-warning" // Headers the client can send
         ));
-        c.setAllowCredentials(true); // ok even with JWT
+        c.setAllowCredentials(true); // Allow cookies/auth headers in cross-origin requests
         var s = new UrlBasedCorsConfigurationSource();
-        s.registerCorsConfiguration("/**", c);
+        s.registerCorsConfiguration("/**", c); // Apply CORS config to all routes
         return s;
     }
 }

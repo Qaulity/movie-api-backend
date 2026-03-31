@@ -6,11 +6,12 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+// Spring Data repository for Review documents - provides built-in CRUD + custom query methods
 @Repository
 public interface ReviewRepository extends MongoRepository<Review, ObjectId> {
-    // Find all reviews by a specific user
+    // Derived query: db.reviews.find({ userId: value })
     List<Review> findByUserId(String userId);
 
-    // Find reviews by user email (optional)
+    // Derived query: db.reviews.find({ userEmail: value })
     List<Review> findByUserEmail(String userEmail);
 }

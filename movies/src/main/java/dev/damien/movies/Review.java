@@ -8,10 +8,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+// Lombok generates getters/setters/constructors
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Document(collection = "reviews")
+@Document(collection = "reviews") // Maps to "reviews" collection in MongoDB
 
 public class Review {
     private ObjectId id;
@@ -19,12 +20,12 @@ public class Review {
 
     // User information
     private String userId;        // The user's MongoDB _id
-    private String userEmail;     // The user's email to display
+    private String userEmail;     // The user's email to display (denormalized for quick access)
 
     // Metadata
     private LocalDateTime created;
 
-    // Constructor for creating new reviews
+    // Custom constructor for creating new reviews - auto-sets creation timestamp
     public Review(String body, String userId, String userEmail) {
         this.body = body;
         this.userId = userId;

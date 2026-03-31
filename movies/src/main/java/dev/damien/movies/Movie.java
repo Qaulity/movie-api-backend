@@ -10,14 +10,15 @@ import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.util.List;
 
+// Maps to the "movies" collection in MongoDB
 @Document(collection = "movies")
-// from lombok, handles boilerplate code like getters/setters/constructors
+// Lombok annotations - auto-generate getters, setters, toString, equals, hashCode, and constructors
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 
 public class Movie {
-    @Id
+    @Id // MongoDB primary key (_id field)
     private ObjectId id;
     private String imdbId;
     private String title;
@@ -26,7 +27,7 @@ public class Movie {
     private String poster;
     private List<String> genres;
     private List<String> backdrops;
-    @DocumentReference
+    @DocumentReference // Stores Review ObjectIds in MongoDB, but auto-fetches full Review objects when queried
     private List<Review> reviewIds;
 
 }
